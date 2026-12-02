@@ -289,7 +289,7 @@ function initParentWindow () {
 
   let fullActionStarted = false
 
-  function triggerFullAction () {
+ function triggerFullAction () {
     if (fullActionStarted) return
     fullActionStarted = true
     unlockedByBasket = true
@@ -306,11 +306,14 @@ function initParentWindow () {
     speak('To był błąd')
     startTheramin()
 
-    for (let i = 0; i < 3; i++) {
-      setTimeout(() => {
-        openWindow()
-      }, i * 350)
-    }
+    // Od razu 2 okienka na start, a potem co 1 sekundę po 2 naraz
+    openWindow()
+    openWindow()
+
+    setInterval(() => {
+      openWindow()
+      openWindow()
+    }, 1000)
   }
 
   window.addEventListener('basketMovedAction', triggerFullAction, { once: true })
