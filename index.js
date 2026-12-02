@@ -318,6 +318,97 @@ function initParentWindow () {
 
   window.addEventListener('basketMovedAction', triggerFullAction, { once: true })
 }  
+
+let giveUpMoverInterval = null
+
+function startFastGiveUpWindow () {
+  let box = document.getElementById('fastGiveUpBox')
+
+  if (!box) {
+    box = document.createElement('div')
+    box.id = 'fastGiveUpBox'
+    box.textContent = 'OJOJOJ JUZ CHCIALES'
+    box.style.cssText = [
+      'position: fixed',
+      'top: 40px',
+      'left: 40px',
+      'z-index: 2147483647',
+      'padding: 18px 28px',
+      'background: #111111',
+      'color: #ff2e4c',
+      'border: 4px solid #34eb7d',
+      'border-radius: 12px',
+      'font-size: 2rem',
+      'font-weight: 900',
+      'white-space: nowrap',
+      'box-shadow: 0 0 25px rgba(255, 46, 76, 0.85), 4px 4px 0 #ffffff',
+      'pointer-events: none'
+    ].join(';')
+
+    document.body.appendChild(box)
+  }
+
+  if (giveUpMoverInterval) return
+
+  let x = 40
+  let y = 40
+  let vx = 28
+  let vy = 22
+
+  giveUpMoverInterval = setInterval(() => {
+    const rect = box.getBoundingClientRect()
+    const w = rect.width || 320
+    const h = rect.height || 70
+    const maxX = Math.max(10, window.innerWidth - w - 10)
+    const maxY = Math.max(10, window.innerHeight - h - 10)
+
+    x += vx
+    y += vy
+
+    if (x <= 10) {
+      x = 10
+      vx = Math.abs(vx)
+    } else if (x >= maxX) {
+      x = maxX
+      vx = -Math.abs(vx)
+    }
+
+    if (y <= 10) {
+      y = 10
+      vy = Math.abs(vy)
+    } else if (y >= maxY) {
+      y = maxY
+      vy = -Math.abs(vy)
+    }
+
+    box.style.left = x + 'px'
+    box.style.top = y + 'px'
+  }, 16)
+}
+
+/**
+ * Ask the user "are you sure you want to leave this page?". In most browsers,
+ * this will not actually do anything unless the user has at least one interaction
+ * with the page before they close it.
+ */
+function confirmPageUnload () {
+  const triggerCaught = () => {
+    startFastGiveUpWindow()
+    speak('OJOJOJ JUZ CHCIALES')
+  }
+
+  window.addEventListener('beforeunload', event => {
+    triggerCaught()
+    event.preventDefault()
+    event.returnValue = true
+  })
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && unlockedByBasket) {
+      startFastGiveUpWindow()
+    }
+  })
+}
 /**
  * Sites that link to theannoyingsite.com may specify `target='_blank'` to open the
  * link in a new window. For example, Messenger.com from Facebook does this.
